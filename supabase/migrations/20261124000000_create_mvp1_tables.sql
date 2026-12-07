@@ -8,6 +8,9 @@
 --     person can only see, add, change, and delete their own rows.
 --   * There are no rules for the "anon" (signed-out) role, so signed-out
 --     visitors can't read or change anything.
+--   * This project does not grant API access to new tables automatically,
+--     so section 8 at the end grants it to "authenticated" (signed-in people)
+--     and takes everything away from "anon" (signed-out visitors).
 --   * Every table that can hold sample data has is_sample. "Clear sample
 --     data" deletes only rows where is_sample is true.
 --   * (select auth.uid()) is Supabase's recommended way to get the signed-in
@@ -251,3 +254,35 @@ create policy "People can change their own wishlist items"
 create policy "People can delete their own wishlist items"
   on public.wishlist_items for delete to authenticated
   using ((select auth.uid()) = user_id);
+
+-- ---------------------------------------------------------------------------
+-- 8. API access: who may use these tables at all.
+--
+-- This project does not grant API access to new tables automatically.
+-- Grants and RLS work together, like two locks on one door:
+--   * The grant (this section) decides whether a role may touch a table.
+--   * The RLS rules (above) then decide which rows that role may touch.
+-- Signed-in people ("authenticated") get exactly what their RLS rules cover:
+-- see, add, change, and delete. RLS still limits them to their own rows.
+-- Signed-out visitors ("anon") get nothing. The revoke makes that explicit,
+-- even if a default grant is ever turned back on.
+-- ---------------------------------------------------------------------------
+grant select, insert, update, delete on table
+  public.money_setup,
+  public.settings,
+  public.transactions,
+  public.category_rules,
+  public.bills,
+  public.subscriptions,
+  public.wishlist_items
+to authenticated;
+
+revoke all on table
+  public.money_setup,
+  public.settings,
+  public.transactions,
+  public.category_rules,
+  public.bills,
+  public.subscriptions,
+  public.wishlist_items
+from anon;

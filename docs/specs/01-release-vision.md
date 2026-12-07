@@ -10,18 +10,18 @@ Stop paying the ADHD tax. We help adults with ADHD never miss a bill, catch impu
 - Impulse buys, then regret
 - Forgotten subscriptions
 - (Business) churn
-- (Business) trust with bank data
+- (Business) trust with their money data *(Changed Dec 7, 2026: see ADR-0002)*
 
 ## Goals
 - Never pay a late fee; less to remember; trust the app to remember
 - Buy on purpose; keep money for what matters; no shame
 - Know every subscription; stop paying for unused ones; money back each month
-- Trust the app with bank data
+- Trust the app with their money data *(Changed Dec 7, 2026: see ADR-0002)*
 
 ## Use cases
-- Link bank → see a safe-to-spend number
+- Enter money by hand (starting with fake sample data) → see a safe-to-spend number *(Changed Dec 7, 2026: see ADR-0002)*
 - Recurring bills found automatically
-- Reminder before and on the due day; one-tap "paid" / "remind me later"
+- Reminder in the "Due soon" list from 3 days before through the due day; one-tap "paid" / "remind me later" *(Changed Dec 7, 2026: see ADR-0005)*
 - Upcoming bills calendar
 - Pause-before-purchase check against safe-to-spend
 - Wishlist with a waiting period

@@ -69,6 +69,7 @@ erDiagram
         boolean is_confirmed
         boolean is_added_by_hand
         boolean is_paid
+        date last_paid_on
         date snoozed_until
         boolean is_dismissed
         boolean is_sample

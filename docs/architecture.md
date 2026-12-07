@@ -277,13 +277,18 @@ question 3).
 
 - [x] Run the first migration in the SQL Editor. *(Done Dec 7, 2026)*
 - [ ] Test with two made-up accounts that neither one can see the other's data.
-- [ ] Turn off "Confirm email" for email sign-ups (ADR-0006).
-- [ ] Set the minimum password length to 8 characters. *(Decided Nov 24, 2026)*
-- [ ] Leave the built-in limits on sign-in, sign-up, and reset attempts as they
-      are. *(Decided Nov 24, 2026)*
-- [ ] Leave the default session settings as they are. *(Decided Nov 24, 2026)*
-- [ ] Set the Site URL and the 3 redirect URLs from open question 3.
-      *(Decided Dec 7, 2026)*
+- [x] Turn off "Confirm email" for email sign-ups (ADR-0006). *(Done Dec 7, 2026)*
+- [x] Set the minimum password length to 8 characters. *(Decided Nov 24, 2026;
+      done Dec 7, 2026)*
+- [x] Leave the built-in limits on sign-in, sign-up, and reset attempts as they
+      are. *(Decided Nov 24, 2026; checked Dec 7, 2026)*
+- [x] Leave the default session settings as they are. *(Decided Nov 24, 2026;
+      checked Dec 7, 2026)*
+- [x] Set the Site URL and the 3 redirect URLs from open question 3.
+      *(Decided and done Dec 7, 2026)*
+- [x] "Allow new users to sign up" is on, and "Allow anonymous sign-ins" is off,
+      so only people with an email and password get an account.
+      *(Checked Dec 7, 2026)*
 
 ---
 

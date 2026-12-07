@@ -224,9 +224,12 @@ linked to specific transactions.
 - [x] Each table has a rule that lets people see only their own rows. (Each table
       has four rules: see, add, change, and delete, all limited to the signed-in
       person's own rows.)
+- [x] Signed-in people are allowed to use every table, and signed-out visitors
+      aren't allowed anything. (Section 8 of the migration. Added Dec 7, 2026,
+      because this project doesn't give access to new tables automatically.)
 - [ ] I tested this with two accounts. One person could not see the other
-      person's information. **Not done yet.** This needs a real Supabase project.
-      It's the next step after the migration is run.
+      person's information. **Not done yet.** The migration ran on Dec 7, 2026, so
+      this test can be done now.
 
 ## Database diagram
 Saved in docs/database-diagram.md (Mermaid).
@@ -235,6 +238,10 @@ Saved in docs/database-diagram.md (Mermaid).
 Every change to the database is saved as a SQL migration file in
 `supabase/migrations/`. The first one is
 `supabase/migrations/20261124000000_create_mvp1_tables.sql`.
+
+It was run in the Supabase SQL Editor on Dec 7, 2026. Don't edit it or run it
+again. Any change to the tables goes in a **new** migration file with a later
+date in its name.
 
 ## Decided on Nov 24, 2026
 

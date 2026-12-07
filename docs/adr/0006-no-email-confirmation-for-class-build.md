@@ -1,7 +1,7 @@
 # ADR-0006: Turn off email confirmation and skip SMS for the class build
 
 ## Date and status
-November 24, 2026. Proposed
+November 24, 2026. Accepted
 
 ## Context
 When someone signs up, Supabase Auth (ADR-0004) can send a confirmation email

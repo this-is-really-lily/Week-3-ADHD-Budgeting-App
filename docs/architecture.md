@@ -7,7 +7,7 @@ docs/specs and these decisions:
 - ADR-0003: host on Vercel (Accepted)
 - ADR-0004: store data in Supabase (Accepted)
 - ADR-0005: in-app reminders for the first build (Accepted)
-- ADR-0006: no email confirmation or SMS in the class build (Proposed)
+- ADR-0006: no email confirmation or SMS in the class build (Accepted)
 
 The details of every saved table and column are in docs/database-design.md.
 
@@ -223,39 +223,42 @@ The browser never talks to the database, and secret keys never leave the server.
 ## Open questions
 
 These were found when checking the docs on Nov 24, 2026. Each has a suggested
-answer, but **none of them is decided yet.**
+answer. **All 7 were decided on Dec 7, 2026,** using the suggested answers
+(and the live Vercel address for question 3).
 
 1. **How exactly are repeat bills and subscriptions found?** T12 asks for written
    rules with automatic tests, and these aren't written yet.
-   *Suggested:* A repeat payment is the same name appearing at least 2 times,
+   *Decided Dec 7, 2026:* A repeat payment is the same name appearing at least 2 times,
    about the same time apart (weekly, every 2 weeks, monthly, or yearly, give or
    take 3 days), with amounts within 10% of each other. If its category is
    "Subscriptions," it's a subscription; otherwise it's a bill. The rules live
    in a settings file, with tests that use the sample data.
 2. **What format is the data export?**
-   *Suggested:* One JSON file (a plain-text data file) with everything in it.
+   *Decided Dec 7, 2026:* One JSON file (a plain-text data file) with everything in it.
    It's the simplest to build and nothing gets left out. A spreadsheet-friendly
    CSV version can come later.
 3. **Which web addresses can Supabase's sign-in and reset links send people
-   back to?** These are called "redirect URLs," and they aren't set yet.
-   *Suggested:* Set Supabase's main address ("Site URL") to the live Vercel
-   address. Allow `http://localhost:3000/**`, the live Vercel address `/**`,
-   and a wildcard pattern for Vercel preview addresses. This needs the live
-   Vercel address.
+   back to?** These are called "redirect URLs." *(Decided Dec 7, 2026)*
+   - Supabase's main address ("Site URL"): `https://week-3-adhd-budgeting-app-dusky.vercel.app`
+   - Allowed redirect URLs:
+     - `http://localhost:3000/**` (the app on your computer)
+     - `https://week-3-adhd-budgeting-app-dusky.vercel.app/**` (the live app)
+     - `https://*-lilia-s-team.vercel.app/**` (Vercel preview addresses, which
+       all end in `-lilia-s-team.vercel.app`)
 4. **Where exactly is the "Per day / Until payday" toggle?** The decision says
    "on the safe-to-spend screen."
-   *Suggested:* On Home, right under the number, because that's where the number
+   *Decided Dec 7, 2026:* On Home, right under the number, because that's where the number
    is. (This document already shows it there.)
 5. **Does "upcoming bills" also include subscription charges due before payday?**
-   *Suggested:* Yes. Both are money that will leave before payday. Each charge is
+   *Decided Dec 7, 2026:* Yes. Both are money that will leave before payday. Each charge is
    counted once, even if it shows up in both lists.
 6. **How does the app avoid subtracting a bill twice when the person also types
    in the payment as a transaction?**
-   *Suggested:* Tapping "Paid" takes the bill out of "upcoming." When someone adds
+   *Decided Dec 7, 2026:* Tapping "Paid" takes the bill out of "upcoming." When someone adds
    a transaction whose name matches an upcoming bill, the app asks one question:
    "Is this your Rent bill?" Yes marks it paid.
 7. **How is the per-day number rounded?**
-   *Suggested:* Round down to the whole cent, so it never shows more than is
+   *Decided Dec 7, 2026:* Round down to the whole cent, so it never shows more than is
    safe.
 
 ---
@@ -272,7 +275,8 @@ answer, but **none of them is decided yet.**
 - [ ] Leave the built-in limits on sign-in, sign-up, and reset attempts as they
       are. *(Decided Nov 24, 2026)*
 - [ ] Leave the default session settings as they are. *(Decided Nov 24, 2026)*
-- [ ] Set the redirect URLs, after open question 3 is answered.
+- [ ] Set the Site URL and the 3 redirect URLs from open question 3.
+      *(Decided Dec 7, 2026)*
 
 ---
 

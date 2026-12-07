@@ -128,6 +128,9 @@ Welcome back → one-step balance reset → Home.
 - The powerful Supabase "service-role" key (a master key that skips the safety
   checks) is used only in server code, only for actions that truly need it, like
   deleting an account (T2, ADR-0004).
+- Only signed-in people are allowed to use the tables. Signed-out visitors
+  aren't allowed anything. Together with RLS, this means people can only reach
+  their own rows (T2). *(Added Dec 7, 2026)*
 - HTTPS only, plus security settings on every page (T5).
 - The rules for categories, bills, and subscriptions are settings with
   automatic tests, not fixed in the code (T12).
@@ -262,6 +265,8 @@ answer, but **none of them is decided yet.**
 *(Started Nov 24, 2026.)* Settings to change by hand in the Supabase dashboard
 (Supabase's settings website). Only decided items are listed here.
 
+- [x] Run the first migration in the SQL Editor. *(Done Dec 7, 2026)*
+- [ ] Test with two made-up accounts that neither one can see the other's data.
 - [ ] Turn off "Confirm email" for email sign-ups (ADR-0006).
 - [ ] Set the minimum password length to 8 characters. *(Decided Nov 24, 2026)*
 - [ ] Leave the built-in limits on sign-in, sign-up, and reset attempts as they

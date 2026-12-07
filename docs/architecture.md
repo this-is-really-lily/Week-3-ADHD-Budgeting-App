@@ -38,8 +38,8 @@ CLAUDE.md).
 | Set up your money | Two short screens, one question each, shown right after "Clear sample data and start fresh": "How much is in your account today?" and "When is your next payday, and how often does it come?" Each has a "Skip for now" button; if skipped, Home shows "not sure yet" instead of a number. *(Decided Nov 22, 2026)* | 1.2, T7, T9 |
 | How it's worked out | Plain-words explanation of both views. "Until payday" = money available − upcoming bills before next payday − savings set aside. "Per day" = that amount ÷ days left until payday. Change the "savings set aside" amount here. Includes the "not financial advice" note. *(Decided Nov 18, 2026; two views decided Nov 24, 2026)* | 1.2, T13 |
 | Transactions | See entries sorted into categories, and fix a category | 1.1 |
-| Add or edit a transaction | Type in a transaction by hand, edit it, or delete it. The app suggests a category, and the person can change it in one tap. *(Decided Nov 18, 2026)* | 1.1, ADR-0002 |
-| Bills | See found bills; confirm, edit, or dismiss them; add a bill by hand, and delete one you added by hand; mark a bill "paid" or "remind me later" in one tap. *(Delete rule decided Nov 24, 2026)* | 2.1, 2.2 |
+| Add or edit a transaction | Type in a transaction by hand, edit it, or delete it. The app suggests a category, and the person can change it in one tap. *(Decided Nov 18, 2026)* If it matches a bill already marked paid that day or after, the app asks once: "Looks like your [bill] is already marked paid. Is this the same payment?" Yes = it isn't added twice. *(Decided Dec 7, 2026)* | 1.1, ADR-0002 |
+| Bills | See found bills; confirm, edit, or dismiss them; add a bill by hand, and delete one you added by hand; mark a bill "paid" or "remind me later" in one tap. *(Delete rule decided Nov 24, 2026)* Tapping "paid" also adds a matching transaction (same name, amount, and today's date). *(Decided Dec 7, 2026)* | 2.1, 2.2 |
 | Upcoming bills calendar | See which bills are coming up before payday | 2.2 |
 | Pause check | Opened from the button on Home. Type a price, see the new safe-to-spend number **in whichever view is on** (per day or until payday), and get a heads-up if it's near the limit. *(Decided Nov 24, 2026)* | 3.1 |
 | Wishlist | Park a want with a waiting period of 1 day, 3 days, or 1 week (1 day is picked by default). Remove it or buy it later. *(Decided Nov 18, 2026)* | 3.2 |
@@ -105,7 +105,7 @@ Welcome back → one-step balance reset → Home.
 | Find repeat bills | Looks through entered transactions for payments that repeat, and finds their name, amount, and due date | 2.1, T12 |
 | Find subscriptions | Looks through entered transactions for subscriptions, finds the amount and how often they charge, and adds up the monthly total | 4.1, T12 |
 | Dismissed bills and subscriptions | **Found bills and subscriptions are dismissed; ones you added by hand can be deleted.** When a person says a found bill or subscription is wrong, it's marked "dismissed" instead of deleted, so the app doesn't find it again. Each bill and subscription is marked as added by hand or found, so the app knows which choice to offer. *(Decided Nov 24, 2026)* | 2.1, 4.1 |
-| Safe-to-spend math | **One calculation, two views.** *(Decided Nov 24, 2026)* **Until payday** = money available − upcoming bills before next payday − savings set aside. **Per day** = the until-payday amount ÷ days left until payday. Days left counts from today, so if payday is tomorrow, there's 1 day left. If payday is today or tomorrow, both views show the same number. **Per day is the default**, and each person's choice is saved in their settings. The toggle only changes what's shown, not the math. **Bills and subscriptions are never subtracted twice.** **Money available** = the "money in my account today" number the person typed, raised or lowered by each transaction they add after that. **Savings set aside** = one amount per pay period, starting at $0. If the balance or payday is missing, it shows "not sure yet" instead of guessing. It records how each number was worked out. *(Decided Nov 18, 2026)* | 1.2, T7 |
+| Safe-to-spend math | **One calculation, two views.** *(Decided Nov 24, 2026)* **Until payday** = money available − upcoming bills before next payday − savings set aside. **Per day** = the until-payday amount ÷ days left until payday. Days left counts from today, so if payday is tomorrow, there's 1 day left. If payday is today or tomorrow, both views show the same number. **Per day is the default**, and each person's choice is saved in their settings. The toggle only changes what's shown, not the math. **Bills and subscriptions are never subtracted twice.** Tapping "Paid" takes the bill out of upcoming bills and adds it as a transaction, so money available goes down once. *(Decided Dec 7, 2026)* **Money available** = the "money in my account today" number the person typed, raised or lowered by each transaction they add after that. **Savings set aside** = one amount per pay period, starting at $0. If the balance or payday is missing, it shows "not sure yet" instead of guessing. It records how each number was worked out. *(Decided Nov 18, 2026)* | 1.2, T7 |
 | Pause check math | Shows the effect of a planned purchase in whichever view is on. It's "near the limit" when less than 20% of today's safe-to-spend would be left, or the purchase would go past it. *(Decided Nov 18, 2026)* The 20% rule works the same in both views. *(Decided Nov 24, 2026)* | 3.1 |
 | "Due soon" list | Builds the list on Home: bills due today or in the next 3 days, trials and yearly renewals in the next 3 days, and wishlist items whose waiting period is over. Follows each person's notification settings. "Paid" removes a bill. "Remind me later" hides it until tomorrow. *(Decided Nov 18, 2026)* Shows only the types that are turned on. Shrinks the list to one line during quiet hours, and after the first look of the day when "Once a day" is chosen. *(Decided Nov 22, 2026)* | 2.2, 3.2, 4.2, 5.2, ADR-0005 |
 | Welcome back | Shows Welcome back when the last visit was 7 days ago or more, or when safe-to-spend is below zero. The below-zero rule works the same in both views. *(Decided Nov 18 and 24, 2026)* The reset saves the new "money in my account today" number and its date, keeps everything else, and works out safe-to-spend again. *(Decided Nov 22, 2026)* | 5.1 |
@@ -157,8 +157,9 @@ as 1250. US dollars only. *(Decided Nov 24, 2026)*
 - **Category memory:** "when it says *this*, use *that* category," saved when a
   person fixes a category (1.1).
 - **Bills:** the name, amount, due date, how often it repeats, whether the person
-  confirmed it, whether it's paid this time, the date "remind me later" hides it
-  until, and whether it was dismissed (2.1, 2.2).
+  confirmed it, whether it's paid this time, the day "Paid" was last tapped, the
+  date "remind me later" hides it until, and whether it was dismissed (2.1, 2.2).
+  *(Decided Dec 7, 2026)*
 - **Subscriptions:** the name, amount, how often it charges, the next charge
   date, an optional trial end date, the "How to cancel" note, and whether it was
   dismissed (4.1, 4.2). *(Decided Nov 18, 2026)*
@@ -223,8 +224,9 @@ The browser never talks to the database, and secret keys never leave the server.
 ## Open questions
 
 These were found when checking the docs on Nov 24, 2026. Each has a suggested
-answer. **All 7 were decided on Dec 7, 2026,** using the suggested answers
-(and the live Vercel address for question 3).
+answer. **All 7 were decided on Dec 7, 2026,** using the suggested answers,
+except question 6, which was changed (and the live Vercel address for
+question 3).
 
 1. **How exactly are repeat bills and subscriptions found?** T12 asks for written
    rules with automatic tests, and these aren't written yet.
@@ -254,9 +256,14 @@ answer. **All 7 were decided on Dec 7, 2026,** using the suggested answers
    counted once, even if it shows up in both lists.
 6. **How does the app avoid subtracting a bill twice when the person also types
    in the payment as a transaction?**
-   *Decided Dec 7, 2026:* Tapping "Paid" takes the bill out of "upcoming." When someone adds
-   a transaction whose name matches an upcoming bill, the app asks one question:
-   "Is this your Rent bill?" Yes marks it paid.
+   *Decided Dec 7, 2026 (changed from the suggested answer):* Tapping "Paid" on a
+   bill also adds a matching transaction automatically (same name, amount, and
+   today's date), so money available goes down and safe-to-spend stays correct.
+   If the person later types a transaction that matches a bill already marked
+   paid that day or after, the app asks once: "Looks like your [bill] is already
+   marked paid. Is this the same payment?" Yes = it isn't added twice. The bill
+   saves the day "Paid" was tapped (`last_paid_on`, added in the second
+   migration).
 7. **How is the per-day number rounded?**
    *Decided Dec 7, 2026:* Round down to the whole cent, so it never shows more than is
    safe.

@@ -19,7 +19,7 @@ fake (CLAUDE.md rule 6).
   gets the same category next time.
 - The app needs to remember each bill: its name, amount, due date, how often it
   repeats, whether the person added it by hand, and whether it's confirmed,
-  paid, snoozed, or dismissed.
+  paid, snoozed, or dismissed, plus the day it was last marked paid.
 - The app needs to remember each subscription: its name, amount, how often it
   charges, the next charge date, an optional trial end date, an optional "How to
   cancel" note, whether the person added it by hand, and whether it was
@@ -152,6 +152,7 @@ Sample data never creates category rules, so this table has no sample marker.
 | is_confirmed | true or false | Yes | True once the person confirms a found bill. Bills added by hand start true. |
 | is_added_by_hand | true or false | Yes | True if the person typed this bill in; false if the app found it. Bills added by hand can be deleted; found ones are dismissed. Starts false. *(Decided Nov 24, 2026)* |
 | is_paid | true or false | Yes | True when "paid" is tapped for this due date. |
+| last_paid_on | date | No | The day "Paid" was last tapped, in the person's time zone. Empty until the first time. Not cleared when the due date moves forward, so a payment typed in later can still be matched. Added in the second migration. *(Decided Dec 7, 2026)* |
 | snoozed_until | date | No | "Remind me later" hides the bill from "Due soon" until this day. |
 | is_dismissed | true or false | Yes | True if the person said "this isn't a bill," so the app doesn't find it again. *(Decided Nov 24, 2026)* |
 | is_sample | true or false | Yes | True if this row is sample data. Starts false. |
@@ -243,6 +244,10 @@ It was run in the Supabase SQL Editor on Dec 7, 2026. Don't edit it or run it
 again. Any change to the tables goes in a **new** migration file with a later
 date in its name.
 
+The second one is `supabase/migrations/20261207000000_add_bills_last_paid_on.sql`.
+It adds the `last_paid_on` column to `bills` (open question 6). **It hasn't run
+yet.** The existing RLS rules and grants already cover the new column.
+
 ## Decided on Nov 24, 2026
 
 These used to be assumptions, or are new, and are now decided:
@@ -261,6 +266,15 @@ These used to be assumptions, or are new, and are now decided:
 - Passwords are at least 8 characters, and we keep Supabase's built-in attempt
   limits and default session settings. These are set in the Supabase dashboard,
   not in our tables (see the Step 8 setup list in docs/architecture.md).
+
+## Decided on Dec 7, 2026
+
+- **Tapping "Paid" also adds a matching transaction** (same name, amount, and
+  today's date), so money available goes down and safe-to-spend stays correct.
+- **If a typed transaction matches a bill already marked paid that day or
+  after,** the app asks once: "Looks like your [bill] is already marked paid.
+  Is this the same payment?" Yes = it isn't added twice.
+- To check "that day or after," bills save `last_paid_on`.
 
 ## Things I had to assume
 
@@ -291,7 +305,7 @@ These still aren't spelled out in the docs. Each one is my simplest guess.
    marked as sample. With no money setup left, the person goes to the "Set up
    your money" screens.
 10. **"Paid" applies to the current due date.** When it passes, the server moves
-    `due_on` forward and sets `is_paid` back to false.
+    `due_on` forward and sets `is_paid` back to false. `last_paid_on` is kept.
 11. **The time zone is checked by the server** before it's saved. The database
     only checks its length.
 12. **Whole numbers use a large number type** ("bigint"), so even very large
@@ -299,3 +313,11 @@ These still aren't spelled out in the docs. Each one is my simplest guess.
 13. **Tables that can have many rows per person get a speed-up index on
     `user_id`,** so finding one person's rows stays fast. The one-row-per-person
     tables already get one from their "only one per person" rule.
+14. **The transaction added by "Paid"** is money going out, and gets its
+    category the same way a typed one does (the app suggests one). If the bill
+    is sample data, the added transaction is sample data too, so "Clear sample
+    data" removes both.
+15. **"Matches a bill"** means money going out with the same name as the bill
+    (ignoring capital letters), dated on or after the day "Paid" was tapped.
+16. **Un-tapping "Paid"** isn't in the specs. For now, the person can delete the
+    added transaction by hand. A real "undo" could come later.

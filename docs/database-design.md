@@ -245,8 +245,9 @@ again. Any change to the tables goes in a **new** migration file with a later
 date in its name.
 
 The second one is `supabase/migrations/20261207000000_add_bills_last_paid_on.sql`.
-It adds the `last_paid_on` column to `bills` (open question 6). **It hasn't run
-yet.** The existing RLS rules and grants already cover the new column.
+It adds the `last_paid_on` column to `bills` (open question 6). It was run in
+the Supabase SQL Editor on Dec 7, 2026, so don't edit it or run it again. The
+existing RLS rules and grants already cover the new column.
 
 ## Decided on Nov 24, 2026
 

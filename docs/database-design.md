@@ -228,9 +228,11 @@ linked to specific transactions.
 - [x] Signed-in people are allowed to use every table, and signed-out visitors
       aren't allowed anything. (Section 8 of the migration. Added Dec 7, 2026,
       because this project doesn't give access to new tables automatically.)
-- [ ] I tested this with two accounts. One person could not see the other
-      person's information. **Not done yet.** The migration ran on Dec 7, 2026, so
-      this test can be done now.
+- [x] I tested this with two accounts. One person could not see the other
+      person's information. **Done Dec 9, 2026: all checks passed,** including
+      "can't change," "can't delete," "can't add under someone else's name,"
+      "signed-out visitors see nothing," and "deleting a person deletes their
+      data." Steps and results: docs/testing/two-account-rls-test.md.
 
 ## Database diagram
 Saved in docs/database-diagram.md (Mermaid).

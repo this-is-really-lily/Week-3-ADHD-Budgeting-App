@@ -276,7 +276,8 @@ question 3).
 (Supabase's settings website). Only decided items are listed here.
 
 - [x] Run the first migration in the SQL Editor. *(Done Dec 7, 2026)*
-- [ ] Test with two made-up accounts that neither one can see the other's data.
+- [x] Test with two made-up accounts that neither one can see the other's data.
+      *(Done Dec 9, 2026: all checks passed. See docs/testing/two-account-rls-test.md)*
 - [x] Turn off "Confirm email" for email sign-ups (ADR-0006). *(Done Dec 7, 2026)*
 - [x] Set the minimum password length to 8 characters. *(Decided Nov 24, 2026;
       done Dec 7, 2026)*

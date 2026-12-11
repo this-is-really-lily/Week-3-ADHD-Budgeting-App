@@ -1,0 +1,40 @@
+// Which addresses need someone signed in, and which are for signed-out people.
+
+export const HOME_PATH = "/";
+export const SIGN_IN_PATH = "/sign-in";
+
+/** Pages for people who aren't signed in. Signed-in people are sent Home. */
+export const SIGNED_OUT_ONLY_PATHS = [
+  "/sign-in",
+  "/sign-up",
+  "/forgot-password",
+  "/forgot-password/sent",
+] as const;
+
+/** Addresses anyone may open, signed in or not. */
+export const OPEN_TO_ALL_PATHS = ["/auth/callback"] as const;
+
+export function isSignedOutOnlyPath(pathname: string): boolean {
+  return (SIGNED_OUT_ONLY_PATHS as readonly string[]).includes(pathname);
+}
+
+export function isOpenToAllPath(pathname: string): boolean {
+  return (OPEN_TO_ALL_PATHS as readonly string[]).includes(pathname);
+}
+
+/** Everything else (Home, More, reset password) needs a signed-in person. */
+export function needsSignIn(pathname: string): boolean {
+  return !isSignedOutOnlyPath(pathname) && !isOpenToAllPath(pathname);
+}
+
+/**
+ * Only allows a "go here next" address inside this app, like "/reset-password".
+ * Blocks outside addresses ("https://…", "//evil.example") so a link can't send
+ * people to another website after signing in (an "open redirect").
+ */
+export function safeNextPath(next: string | null | undefined): string {
+  if (!next || !next.startsWith("/") || next.startsWith("//") || next.startsWith("/\\")) {
+    return HOME_PATH;
+  }
+  return next;
+}

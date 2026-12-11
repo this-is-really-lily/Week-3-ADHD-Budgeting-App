@@ -1,6 +1,9 @@
 import { render, screen } from "@testing-library/react";
-import { describe, expect, it } from "vitest";
-import HomePage from "@/app/page";
+import { describe, expect, it, vi } from "vitest";
+import HomePage from "@/app/(app)/page";
+
+// "Signed in as …" reads the sign-in cookie on the server; it has its own checks.
+vi.mock("@/components/auth/SignedInAs", () => ({ default: () => null }));
 
 describe("Home page", () => {
   it("shows exactly one main heading with the app's welcome text", () => {

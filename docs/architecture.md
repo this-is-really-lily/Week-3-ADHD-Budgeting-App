@@ -8,6 +8,7 @@ docs/specs and these decisions:
 - ADR-0004: store data in Supabase (Accepted)
 - ADR-0005: in-app reminders for the first build (Accepted)
 - ADR-0006: no email confirmation or SMS in the class build (Accepted)
+- ADR-0007: keep people signed in with secure cookies, handled by the server (Accepted)
 
 The details of every saved table and column are in docs/database-design.md.
 

@@ -1,0 +1,42 @@
+"use client";
+
+import BottomNavigation from "@mui/material/BottomNavigation";
+import BottomNavigationAction from "@mui/material/BottomNavigationAction";
+import Paper from "@mui/material/Paper";
+import NextLink from "next/link";
+import { usePathname } from "next/navigation";
+
+// Only the screens that exist so far. Transactions, Bills, and Subscriptions
+// are added as each one is built (docs/architecture.md, "Getting around").
+const MENU_ITEMS = [
+  { label: "Home", href: "/" },
+  { label: "More", href: "/more" },
+] as const;
+
+/** The menu at the bottom of every signed-in screen. */
+export default function BottomNav() {
+  const pathname = usePathname();
+  const current = MENU_ITEMS.find((item) => item.href === pathname)?.href ?? false;
+
+  return (
+    <Paper
+      component="nav"
+      aria-label="Main menu"
+      elevation={3}
+      sx={{ position: "fixed", bottom: 0, left: 0, right: 0 }}
+    >
+      <BottomNavigation value={current} showLabels>
+        {MENU_ITEMS.map((item) => (
+          <BottomNavigationAction
+            key={item.href}
+            label={item.label}
+            value={item.href}
+            component={NextLink}
+            href={item.href}
+            aria-current={current === item.href ? "page" : undefined}
+          />
+        ))}
+      </BottomNavigation>
+    </Paper>
+  );
+}

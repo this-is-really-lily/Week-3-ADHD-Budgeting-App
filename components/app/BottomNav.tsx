@@ -16,7 +16,11 @@ const MENU_ITEMS = [
 /** The menu at the bottom of every signed-in screen. */
 export default function BottomNav() {
   const pathname = usePathname();
-  const current = MENU_ITEMS.find((item) => item.href === pathname)?.href ?? false;
+  // "More" stays highlighted on pages inside it, like More → Your data.
+  const current =
+    MENU_ITEMS.find((item) =>
+      item.href === "/" ? pathname === "/" : pathname.startsWith(item.href),
+    )?.href ?? false;
 
   return (
     <Paper

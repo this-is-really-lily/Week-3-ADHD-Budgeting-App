@@ -7,6 +7,8 @@ import {
   updatePassword,
 } from "@/app/actions/auth";
 import { MESSAGES } from "@/lib/auth/messages";
+import { getBasicSettings } from "@/lib/auth/settings";
+import { seedSampleData } from "@/lib/sample-data/store";
 
 // A pretend Supabase, so these tests never touch real accounts.
 const fake = vi.hoisted(() => {
@@ -36,6 +38,13 @@ vi.mock("next/navigation", () => ({
   },
 }));
 
+// Sample data and settings reads have their own tests; here we only check they're used.
+vi.mock("@/lib/sample-data/store", () => ({ seedSampleData: vi.fn(async () => true) }));
+vi.mock("@/lib/auth/settings", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/lib/auth/settings")>()),
+  getBasicSettings: vi.fn(async () => null),
+}));
+
 vi.mock("next/headers", () => ({
   headers: async () => new Headers({ origin: "http://localhost:3000" }),
 }));
@@ -51,6 +60,7 @@ const USER = { id: "11111111-1111-1111-1111-111111111111", email: "alex.test@exa
 beforeEach(() => {
   vi.clearAllMocks();
   fake.upsert.mockResolvedValue({ error: null });
+  vi.mocked(getBasicSettings).mockResolvedValue(null);
 });
 
 describe("sign up", () => {
@@ -62,7 +72,7 @@ describe("sign up", () => {
     expect(fake.client.auth.signUp).not.toHaveBeenCalled();
   });
 
-  it("creates the account, saves the time zone, and goes Home", async () => {
+  it("creates the account, saves the time zone, adds sample data, and shows the privacy screen", async () => {
     fake.client.auth.signUp.mockResolvedValue({
       data: { user: USER, session: { access_token: "x" } },
       error: null,
@@ -77,9 +87,14 @@ describe("sign up", () => {
           timeZone: "America/Chicago",
         }),
       ),
-    ).rejects.toThrow("REDIRECT /");
+    ).rejects.toThrow(/^REDIRECT \/privacy$/);
 
     expect(fake.client.from).toHaveBeenCalledWith("settings");
+    expect(seedSampleData).toHaveBeenCalledWith(
+      fake.client,
+      USER.id,
+      expect.stringMatching(/^\d{4}-\d{2}-\d{2}$/),
+    );
     expect(fake.upsert).toHaveBeenCalledWith(
       { user_id: USER.id, time_zone: "America/Chicago" },
       { onConflict: "user_id", ignoreDuplicates: true },
@@ -120,15 +135,34 @@ describe("sign in", () => {
     expect(fake.client.auth.signInWithPassword).not.toHaveBeenCalled();
   });
 
-  it("goes Home when the email and password match", async () => {
+  it("goes Home when the email and password match and the privacy screen was seen", async () => {
     fake.client.auth.signInWithPassword.mockResolvedValue({
       data: { user: USER, session: {} },
       error: null,
     });
+    vi.mocked(getBasicSettings).mockResolvedValue({
+      timeZone: "America/Chicago",
+      privacySeenAt: "2026-12-11T15:00:00Z",
+    });
 
     await expect(
       signIn({}, form({ email: "alex.test@example.com", password: "12345678" })),
-    ).rejects.toThrow("REDIRECT /");
+    ).rejects.toThrow(/^REDIRECT \/$/);
+  });
+
+  it("shows the privacy screen again if \"Got it\" was never tapped", async () => {
+    fake.client.auth.signInWithPassword.mockResolvedValue({
+      data: { user: USER, session: {} },
+      error: null,
+    });
+    vi.mocked(getBasicSettings).mockResolvedValue({
+      timeZone: "America/Chicago",
+      privacySeenAt: null,
+    });
+
+    await expect(
+      signIn({}, form({ email: "alex.test@example.com", password: "12345678" })),
+    ).rejects.toThrow(/^REDIRECT \/privacy$/);
   });
 
   it("still signs in if saving settings fails, so nobody gets locked out", async () => {
@@ -141,7 +175,7 @@ describe("sign in", () => {
 
     await expect(
       signIn({}, form({ email: "alex.test@example.com", password: "12345678" })),
-    ).rejects.toThrow("REDIRECT /");
+    ).rejects.toThrow(/^REDIRECT \/$/);
     expect(quiet).toHaveBeenCalledWith("Could not save the settings row.", { code: "42501" });
     quiet.mockRestore();
   });

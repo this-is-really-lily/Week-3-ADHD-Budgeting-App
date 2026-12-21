@@ -2,6 +2,11 @@
 
 export const HOME_PATH = "/";
 export const SIGN_IN_PATH = "/sign-in";
+export const PRIVACY_PATH = "/privacy";
+export const YOUR_DATA_PATH = "/more/your-data";
+export const START_FRESH_PATH = "/start-fresh";
+export const SET_UP_BALANCE_PATH = "/set-up/balance";
+export const SET_UP_PAYDAY_PATH = "/set-up/payday";
 
 /** Pages for people who aren't signed in. Signed-in people are sent Home. */
 export const SIGNED_OUT_ONLY_PATHS = [

@@ -1,5 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
+import { connection } from "next/server";
 import { getSupabaseConfig } from "./config";
 
 /**
@@ -8,6 +9,11 @@ import { getSupabaseConfig } from "./config";
  * The browser never gets this client or the key (CLAUDE.md rule 5, ADR-0007).
  */
 export async function createClient() {
+  // Wait for the real visit. Supabase checks the clock to see if a sign-in has
+  // expired, and Next.js doesn't allow reading the time while it prepares a
+  // page ahead of time (docs: 01-getting-started/08-caching.md, "Random values
+  // and timestamps").
+  await connection();
   const cookieStore = await cookies();
   const { url, publishableKey } = getSupabaseConfig();
 

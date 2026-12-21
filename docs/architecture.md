@@ -48,7 +48,7 @@ CLAUDE.md).
 | Subscription details | See the next charge, an optional trial end date, and a "How to cancel" note the person can fill in. *(Decided Nov 18, 2026)* | 4.2 |
 | Welcome back | Shown after a gap (7 days or more since the last visit) or a slip (safe-to-spend below zero). Says "Welcome back! Let's take a quick look at your plan," then asks one question: "How much is in your account today?" → Home. Old entries, bills, and subscriptions stay as they are. *(Decided Nov 18 and 22, 2026; wording and flow decided Nov 24, 2026)* | 5.1 |
 | Notification settings | Choose which types, how often, and quiet hours. These control what shows in the "Due soon" list, and when (see below). *(Decided Nov 18, 2026)* | 5.2, ADR-0005 |
-| Your data | Export all your data, or delete your account and all your data. Open the privacy screen. | 6.2 |
+| Your data | Export all your data, or delete your account and all your data. Open the privacy screen. **For now, export and delete say "coming soon"** (see "Must do before submission" below). *(Dec 11, 2026)* | 6.2 |
 | Sign out | A "Sign out" button under More. *(Decided Nov 24, 2026)* | 6.1 |
 
 **The "Due soon" list on Home** *(Decided Nov 18, 2026)*
@@ -291,6 +291,39 @@ question 3).
 - [x] "Allow new users to sign up" is on, and "Allow anonymous sign-ins" is off,
       so only people with an email and password get an account.
       *(Checked Dec 7, 2026)*
+
+---
+
+## Privacy screen and sample data
+
+*(Decided Dec 11, 2026, when building task 6.2.1 and the sample data.)*
+
+- **The privacy screen keeps showing until "Got it" is tapped.** It shows right
+  after sign-up. If someone closes the app before tapping "Got it, take me
+  Home," they see it again at their next sign-in. Opening it later from More →
+  Your data never changes the saved date.
+- **"Who can see it" wording:** "Other people using the app can't see your
+  information. As this is a class project, the person running the app can see
+  the database, which is another reason to use made-up details."
+- **The sample data list** lives in `lib/sample-data/build.ts`, with made-up
+  names only. Its dates count from the person's "today," so it always looks
+  fresh.
+- **Sample data is only made at sign-up.** Accounts made before Dec 11, 2026
+  have none. If saving it fails halfway, the half-saved rows are removed, and
+  sign-up still works.
+- **A confirm screen comes before "Clear sample data,"** because it can't be
+  undone: "Clear the sample data?" with "Clear sample data" or "Keep it for
+  now."
+- **No bottom menu on the privacy, Start fresh, and Set up your money screens,**
+  so the person can focus on one thing. Each screen has a clear way back or
+  forward.
+
+### Must do before submission
+
+- [ ] **Replace "coming soon" on More → Your data with working export and delete
+      (task 6.2.3).** The page says "Downloading your data and deleting your
+      account are coming soon" for now. The privacy screen's "Your choices"
+      line also promises this, so it must work before the class submission.
 
 ---
 

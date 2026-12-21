@@ -14,6 +14,7 @@ import {
 } from "react";
 import type { AuthFormState } from "@/app/actions/auth";
 import PasswordField from "./PasswordField";
+import PendingAnnouncer from "./PendingAnnouncer";
 
 type AuthAction = (previous: AuthFormState, formData: FormData) => Promise<AuthFormState>;
 
@@ -26,16 +27,6 @@ type AuthFormProps = {
   password?: "current" | "new";
   passwordLabel?: string;
 };
-
-// Hidden from the screen but read out by screen readers.
-const visuallyHidden = {
-  position: "absolute",
-  width: 1,
-  height: 1,
-  overflow: "hidden",
-  clip: "rect(0 0 0 0)",
-  whiteSpace: "nowrap",
-} as const;
 
 function browserTimeZone(): string {
   return Intl.DateTimeFormat().resolvedOptions().timeZone ?? "";
@@ -107,9 +98,7 @@ export default function AuthForm({
           {isPending ? "Working on it…" : submitLabel}
         </Button>
 
-        <Box role="status" sx={visuallyHidden}>
-          {isPending ? "Working on it…" : ""}
-        </Box>
+        <PendingAnnouncer pending={isPending} />
       </Stack>
     </Box>
   );

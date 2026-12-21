@@ -6,8 +6,10 @@
 
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
-import { ensureSettingsRow } from "@/lib/auth/settings";
-import { HOME_PATH } from "@/lib/auth/routes";
+import { ensureSettingsRow, getBasicSettings } from "@/lib/auth/settings";
+import { HOME_PATH, PRIVACY_PATH } from "@/lib/auth/routes";
+import { todayIn } from "@/lib/dates";
+import { seedSampleData } from "@/lib/sample-data/store";
 import { MESSAGES, isRateLimitCode, messageForAuthError } from "@/lib/auth/messages";
 import {
   checkEmail,
@@ -46,9 +48,13 @@ export async function signUp(
     return { email, formError: "Your account is ready. Please sign in to continue." };
   }
 
-  await ensureSettingsRow(supabase, data.user.id, cleanTimeZone(formData.get("timeZone")));
-  // Later steps add the privacy screen and sample data here (6.2, ADR-0002).
-  redirect(HOME_PATH);
+  const timeZone = cleanTimeZone(formData.get("timeZone"));
+  await ensureSettingsRow(supabase, data.user.id, timeZone);
+  // Every new person starts with clearly labeled sample data (ADR-0002).
+  // If it can't be saved, sign-up still works; Home just has no sample data.
+  await seedSampleData(supabase, data.user.id, todayIn(timeZone));
+  // First visit: privacy screen, then Home (docs/architecture.md, "First visit").
+  redirect(PRIVACY_PATH);
 }
 
 export async function signIn(
@@ -66,8 +72,11 @@ export async function signIn(
 
   // In case saving settings failed at sign-up, try again now.
   await ensureSettingsRow(supabase, data.user.id, cleanTimeZone(formData.get("timeZone")));
+  // The privacy screen keeps showing until "Got it" is tapped once
+  // (decided Dec 11, 2026). If settings can't be read, go Home.
+  const settings = await getBasicSettings(supabase, data.user.id);
   // A later step adds "Welcome back" for people away 7+ days (5.1).
-  redirect(HOME_PATH);
+  redirect(settings && !settings.privacySeenAt ? PRIVACY_PATH : HOME_PATH);
 }
 
 export async function signOut(): Promise<void> {

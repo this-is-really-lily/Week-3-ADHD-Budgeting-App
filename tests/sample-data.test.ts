@@ -91,6 +91,8 @@ describe("saving sample data", () => {
     const rows = inserts.flatMap((call) => call.args[0] as { user_id: string; is_sample: boolean }[]);
     expect(rows).toHaveLength(21);
     expect(rows.every((row) => row.user_id === USER_ID && row.is_sample)).toBe(true);
+    // The exact time, so transactions added later the same day are counted.
+    expect(rows[0]).toHaveProperty("balance_set_at", expect.any(String));
   });
 
   it("removes the half-saved rows if one part fails, so nobody gets half the data", async () => {

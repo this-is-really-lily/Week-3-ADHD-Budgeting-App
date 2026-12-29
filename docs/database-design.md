@@ -64,6 +64,7 @@ needs (spec 1.2, T7).
 | user_id | code | Yes | The person who owns this row. Each person has only one. |
 | balance_today_cents | whole number | No | "How much is in your account today?" in cents. Empty means "not sure yet." Can be below zero. |
 | balance_as_of | date | No | The day the person typed that balance. |
+| balance_set_at | date and time | No | The exact moment that balance was typed. Used to tell which of that day's transactions came after it. Added in the third migration. *(Decided Dec 21, 2026)* |
 | next_payday | date | No | The person's next payday. Empty means "not sure yet." |
 | pay_frequency | text | No | How often payday comes: weekly, every 2 weeks, or monthly. |
 | savings_per_period_cents | whole number | Yes | Savings set aside each pay period, in cents. Starts at 0. Can't be below 0. |
@@ -112,6 +113,7 @@ privacy screen (5.1, 5.2, 6.2, ADR-0005).
 | description | text | Yes | What it was for, like "Pizza Palace." 1–200 characters. |
 | category | text | Yes | Its category, like "Eating out." 1–50 characters. |
 | direction | text | Yes | "in" for money coming in, "out" for money going out. |
+| added_at | date and time | Yes | The exact moment this row was added. The database fills it in. Added in the third migration. *(Decided Dec 21, 2026)* |
 | is_sample | true or false | Yes | True if this row is sample data. Starts false. |
 
 **Who can see it?** Only the person who owns the row, while signed in.
@@ -251,6 +253,14 @@ It adds the `last_paid_on` column to `bills` (open question 6). It was run in
 the Supabase SQL Editor on Dec 7, 2026, so don't edit it or run it again. The
 existing RLS rules and grants already cover the new column.
 
+The third one is
+`supabase/migrations/20261221000000_add_balance_and_transaction_times.sql`. It
+adds `balance_set_at` to `money_setup` and `added_at` to `transactions`, so
+safe-to-spend knows which transactions came after the typed balance. The
+existing RLS rules and grants already cover the new columns.
+It was run in the Supabase SQL Editor on Dec 28, 2026, so don't edit it or run
+it again.
+
 ## Decided on Nov 24, 2026
 
 These used to be assumptions, or are new, and are now decided:
@@ -307,8 +317,10 @@ These still aren't spelled out in the docs. Each one is my simplest guess.
 9. **Clearing sample data** deletes the sample money setup too, because it's
    marked as sample. With no money setup left, the person goes to the "Set up
    your money" screens.
-10. **"Paid" applies to the current due date.** When it passes, the server moves
-    `due_on` forward and sets `is_paid` back to false. `last_paid_on` is kept.
+10. **"Paid" applies to the current due date.** When a **paid** bill's date
+    passes, the server moves `due_on` forward and sets `is_paid` back to false.
+    `last_paid_on` is kept. An **unpaid** bill's `due_on` stays where it is, so
+    it keeps counting until it's paid or dismissed. *(Changed Dec 21, 2026)*
 11. **The time zone is checked by the server** before it's saved. The database
     only checks its length.
 12. **Whole numbers use a large number type** ("bigint"), so even very large

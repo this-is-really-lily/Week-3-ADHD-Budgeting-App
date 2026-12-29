@@ -38,3 +38,44 @@ export function isIsoDate(value: string): boolean {
   const moment = new Date(`${value}T00:00:00Z`);
   return !Number.isNaN(moment.getTime()) && moment.toISOString().slice(0, 10) === value;
 }
+
+/** Whole days from one date to another. Negative if "to" is earlier. */
+export function daysBetween(from: string, to: string): number {
+  return Math.round((Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / 86_400_000);
+}
+
+/**
+ * The same day some months later. If that month is too short, it uses the
+ * month's last day: one month after Jan 31 is Feb 28 (or 29).
+ */
+export function addMonths(date: string, months: number): string {
+  const [year, month, day] = date.split("-").map(Number);
+  const lastDay = new Date(Date.UTC(year, month + months, 0)).getUTCDate();
+  return new Date(Date.UTC(year, month - 1 + months, Math.min(day, lastDay))).toISOString().slice(0, 10);
+}
+
+export type Repeats = "weekly" | "every_2_weeks" | "monthly" | "yearly";
+
+/** The date after "count" repeats, always counted from the first date. */
+export function repeatDate(first: string, repeats: Repeats, count: number): string {
+  switch (repeats) {
+    case "weekly":
+      return addDays(first, 7 * count);
+    case "every_2_weeks":
+      return addDays(first, 14 * count);
+    case "monthly":
+      return addMonths(first, count);
+    case "yearly":
+      return addMonths(first, 12 * count);
+  }
+}
+
+/** A date for people to read, like "Sun, Dec 20". */
+export function formatDate(date: string): string {
+  return new Intl.DateTimeFormat("en-US", {
+    timeZone: "UTC",
+    weekday: "short",
+    month: "short",
+    day: "numeric",
+  }).format(new Date(`${date}T00:00:00Z`));
+}

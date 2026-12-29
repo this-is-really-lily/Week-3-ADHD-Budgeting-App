@@ -11,8 +11,11 @@ import { SET_UP_PAYDAY_PATH } from "@/lib/auth/routes";
 import SetUpButtons from "./SetUpButtons";
 import { useSetUpForm } from "./useSetUpForm";
 
-/** Set up your money, screen 1: "How much is in your account today?" */
-export default function BalanceForm() {
+/**
+ * "How much is in your account today?" Used by Set up your money (screen 1)
+ * and by "Update your balance". skipHref is where "Skip for now" goes.
+ */
+export default function BalanceForm({ skipHref = SET_UP_PAYDAY_PATH }: { skipHref?: string }) {
   const { state, isPending, handleSubmit } = useSetUpForm(saveBalance);
   const inputRef = useRef<HTMLInputElement>(null);
   const error = state.fieldErrors?.balance;
@@ -41,7 +44,7 @@ export default function BalanceForm() {
             input: { startAdornment: <InputAdornment position="start">$</InputAdornment> },
           }}
         />
-        <SetUpButtons isPending={isPending} skipHref={SET_UP_PAYDAY_PATH} />
+        <SetUpButtons isPending={isPending} skipHref={skipHref} />
       </Stack>
     </Box>
   );

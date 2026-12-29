@@ -9,6 +9,8 @@ vi.mock("@/lib/supabase/server", async () => {
   return { createClient: async () => fake.client };
 });
 
+vi.mock("next/cache", () => ({ revalidatePath: vi.fn() }));
+
 // Next.js's redirect() stops the action by throwing; we copy that.
 vi.mock("next/navigation", () => ({
   redirect: (path: string) => {
@@ -108,9 +110,24 @@ describe("set up your money: balance", () => {
 
     const [upsert] = callsTo("money_setup", "upsert");
     expect(upsert.args).toEqual([
-      { user_id: USER.id, balance_today_cents: 124050, balance_as_of: "2026-12-10", is_sample: false },
+      {
+        user_id: USER.id,
+        balance_today_cents: 124050,
+        balance_as_of: "2026-12-10",
+        balance_set_at: "2026-12-11T03:00:00.000Z",
+        is_sample: false,
+      },
       { onConflict: "user_id" },
     ]);
+  });
+
+  it("goes straight Home when payday is already known (updating after a payday)", async () => {
+    fakeSupabase.respond((call) =>
+      call.table === "money_setup" && call.op === "select"
+        ? { data: { next_payday: "2026-12-04", pay_frequency: "weekly" } }
+        : undefined,
+    );
+    await expect(saveBalance({}, form({ balance: "900" }))).rejects.toThrow(/^REDIRECT \/$/);
   });
 
   it("accepts a balance below zero", async () => {

@@ -2,6 +2,8 @@
 
 // The two "Set up your money" screens (docs/architecture.md, decided Nov 22, 2026).
 
+import type { SupabaseClient } from "@supabase/supabase-js";
+import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { HOME_PATH, SET_UP_PAYDAY_PATH } from "@/lib/auth/routes";
 import { requireSignedIn } from "@/lib/auth/session";
@@ -30,14 +32,20 @@ export async function saveBalance(
   if (!parsed.ok) return { values: { balance: typed }, fieldErrors: { balance: parsed.error } };
 
   const { supabase, user } = await requireSignedIn();
-  const today = todayIn(await getTimeZone(supabase, user.id));
+  const [timeZone, paydayIsKnown] = await Promise.all([
+    getTimeZone(supabase, user.id),
+    hasPayday(supabase, user.id),
+  ]);
+  const now = new Date();
 
   // Creates the money setup row, or updates it. It's the person's own data now.
   const { error } = await supabase.from("money_setup").upsert(
     {
       user_id: user.id,
       balance_today_cents: parsed.cents,
-      balance_as_of: today,
+      balance_as_of: todayIn(timeZone, now),
+      // The exact time, to tell which of today's transactions came after it.
+      balance_set_at: now.toISOString(),
       is_sample: false,
     },
     { onConflict: "user_id" },
@@ -47,7 +55,19 @@ export async function saveBalance(
     return { values: { balance: typed }, formError: SAVE_FAILED_MESSAGE };
   }
 
-  redirect(SET_UP_PAYDAY_PATH);
+  revalidatePath(HOME_PATH, "layout"); // So no page shows the old number.
+  // Only updating the balance? Then there's nothing more to ask.
+  redirect(paydayIsKnown ? HOME_PATH : SET_UP_PAYDAY_PATH);
+}
+
+/** Has the person already said when payday is, and how often it comes? */
+async function hasPayday(supabase: SupabaseClient, userId: string): Promise<boolean> {
+  const { data } = await supabase
+    .from("money_setup")
+    .select("next_payday, pay_frequency")
+    .eq("user_id", userId)
+    .maybeSingle();
+  return Boolean(data?.next_payday && data.pay_frequency);
 }
 
 /** Screen 2: "When is your next payday, and how often does it come?" */
@@ -85,5 +105,6 @@ export async function savePayday(
     return { values, formError: SAVE_FAILED_MESSAGE };
   }
 
+  revalidatePath(HOME_PATH, "layout");
   redirect(HOME_PATH);
 }

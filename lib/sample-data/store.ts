@@ -37,7 +37,7 @@ export async function seedSampleData(
   const withOwner = <T extends object>(rows: T[]) => rows.map((row) => ({ ...row, user_id: userId }));
 
   const steps: [string, object[]][] = [
-    ["money_setup", withOwner([data.moneySetup])],
+    ["money_setup", withOwner([{ ...data.moneySetup, balance_set_at: new Date().toISOString() }])],
     ["transactions", withOwner(data.transactions)],
     ["bills", withOwner(data.bills)],
     ["subscriptions", withOwner(data.subscriptions)],

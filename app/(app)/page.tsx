@@ -4,19 +4,20 @@ import Typography from "@mui/material/Typography";
 import { Suspense } from "react";
 import SignedInAs from "@/components/auth/SignedInAs";
 import SampleDataNotice from "@/components/home/SampleDataNotice";
+import SafeToSpendCard from "@/components/safe-to-spend/SafeToSpendCard";
 
-// Kept simple for now; the safe-to-spend number is the next feature.
 export default function HomePage() {
   return (
-    <Container component="main" maxWidth="sm" sx={{ py: { xs: 6, sm: 10 } }}>
+    <Container component="main" maxWidth="sm" sx={{ py: { xs: 5, sm: 8 } }}>
       <Stack spacing={3}>
         <Typography variant="h1" component="h1">
-          Safe to Spend — coming together
+          Safe to spend
         </Typography>
         {/* These check who is signed in; signed-out visitors go to Sign in. */}
         <Suspense fallback={<Typography color="text.secondary">Loading…</Typography>}>
-          <SignedInAs />
+          <SafeToSpendCard />
           <SampleDataNotice />
+          <SignedInAs />
         </Suspense>
       </Stack>
     </Container>

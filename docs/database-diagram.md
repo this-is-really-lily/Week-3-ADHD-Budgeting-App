@@ -24,6 +24,7 @@ erDiagram
         uuid user_id FK
         bigint balance_today_cents
         date balance_as_of
+        timestamptz balance_set_at
         date next_payday
         text pay_frequency
         bigint savings_per_period_cents
@@ -51,6 +52,7 @@ erDiagram
         text description
         text category
         text direction
+        timestamptz added_at
         boolean is_sample
     }
     CATEGORY_RULES {

@@ -1,7 +1,8 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { SET_UP_BALANCE_PATH } from "@/lib/auth/routes";
+import { HOME_PATH, SET_UP_BALANCE_PATH } from "@/lib/auth/routes";
 import { requireSignedIn } from "@/lib/auth/session";
 import { clearSampleData } from "@/lib/sample-data/store";
 
@@ -18,5 +19,6 @@ export async function clearSampleDataAction(): Promise<ClearSampleState> {
   const cleared = await clearSampleData(supabase, user.id);
   if (!cleared) return { formError: CLEAR_FAILED_MESSAGE };
 
+  revalidatePath(HOME_PATH, "layout"); // So no page shows the old number.
   redirect(SET_UP_BALANCE_PATH);
 }

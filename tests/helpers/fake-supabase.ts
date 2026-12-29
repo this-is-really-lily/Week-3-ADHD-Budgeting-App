@@ -29,7 +29,7 @@ function from(table: string) {
       return builder;
     };
   }
-  for (const filter of ["eq", "is", "gte"]) {
+  for (const filter of ["eq", "is", "gte", "order", "limit"]) {
     builder[filter] = (...args: unknown[]) => {
       call.filters.push([filter, ...args]);
       return builder;

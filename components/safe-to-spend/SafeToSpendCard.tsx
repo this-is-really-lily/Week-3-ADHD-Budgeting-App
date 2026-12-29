@@ -3,6 +3,7 @@ import Typography from "@mui/material/Typography";
 import ButtonLink from "@/components/auth/ButtonLink";
 import TextLink from "@/components/auth/TextLink";
 import {
+  ADD_TRANSACTION_PATH,
   HOW_ITS_WORKED_OUT_PATH,
   SET_UP_BALANCE_PATH,
   SET_UP_PAYDAY_PATH,
@@ -51,6 +52,10 @@ export default async function SafeToSpendCard() {
       ) : (
         <NotSureYet result={result} isSample={isSample} />
       )}
+      {/* When something is missing, adding that is the main thing to do instead. */}
+      <ButtonLink href={ADD_TRANSACTION_PATH} variant={result.status === "ready" ? "contained" : "outlined"}>
+        Add a transaction
+      </ButtonLink>
       {/* Extra space around the words makes the link easier to tap. */}
       <Typography component="div" sx={{ "& a": { display: "inline-block", py: 1.25 } }}>
         <TextLink href={HOW_ITS_WORKED_OUT_PATH}>How is this worked out?</TextLink>

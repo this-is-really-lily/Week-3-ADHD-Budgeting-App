@@ -39,8 +39,8 @@ CLAUDE.md).
 | Set up your money | Two short screens, one question each, shown right after "Clear sample data and start fresh": "How much is in your account today?" and "When is your next payday, and how often does it come?" Each has a "Skip for now" button; if skipped, Home shows "not sure yet" instead of a number. *(Decided Nov 22, 2026)* | 1.2, T7, T9 |
 | Update your balance | One question, "How much is in your account today?", opened from Home after a payday has passed. *(Decided Dec 21, 2026)* | 1.2, T7 |
 | How it's worked out | Plain-words explanation of both views. "Until payday" = money available − upcoming bills before next payday − savings set aside. "Per day" = that amount ÷ days left until payday. Change the "savings set aside" amount here. Includes the "not financial advice" note. *(Decided Nov 18, 2026; two views decided Nov 24, 2026)* | 1.2, T13 |
-| Transactions | See entries sorted into categories, and fix a category | 1.1 |
-| Add or edit a transaction | Type in a transaction by hand, edit it, or delete it. The app suggests a category, and the person can change it in one tap. *(Decided Nov 18, 2026)* If it matches a bill already marked paid that day or after, the app asks once: "Looks like your [bill] is already marked paid. Is this the same payment?" Yes = it isn't added twice. *(Decided Dec 7, 2026)* | 1.1, ADR-0002 |
+| Transactions | See entries newest first, by date or by category, and fix a category. *(Details decided Dec 28, 2026: see "Transactions" below)* | 1.1 |
+| Add or edit a transaction | Type in a transaction by hand, edit it, or delete it. The app suggests a category, and the person can change it in one tap. *(Decided Nov 18, 2026)* If it matches a bill already marked paid that day or after, the app asks once: "Looks like your [bill] is already marked paid. Is this the same payment?" Yes = it isn't added twice. *(Decided Dec 7, 2026)* If it matches a bill that **isn't** paid yet, the app asks "Is this your [bill] bill?" Yes = the bill is marked paid too. *(Decided Dec 28, 2026)* | 1.1, ADR-0002 |
 | Bills | See found bills; confirm, edit, or dismiss them; add a bill by hand, and delete one you added by hand; mark a bill "paid" or "remind me later" in one tap. *(Delete rule decided Nov 24, 2026)* Tapping "paid" also adds a matching transaction (same name, amount, and today's date). *(Decided Dec 7, 2026)* | 2.1, 2.2 |
 | Upcoming bills calendar | See which bills are coming up before payday | 2.2 |
 | Pause check | Opened from the button on Home. Type a price, see the new safe-to-spend number **in whichever view is on** (per day or until payday), and get a heads-up if it's near the limit. *(Decided Nov 24, 2026)* | 3.1 |
@@ -369,6 +369,64 @@ every visit, and the number itself is never saved, so it can't go out of date.
   clearing the sample data clears it too.
 - **If anything can't be loaded,** the app shows no number and a "Try again"
   button, never a wrong number (T7).
+
+---
+
+## Transactions
+
+*(Decided Dec 28, 2026, when building tasks 1.1.1, 1.1.2, and 1.1.3.)*
+
+**Categories.** There are 12: Groceries, Eating out, Rent, Utilities, Phone,
+Transport, Subscriptions, Shopping, Health, Fun, Income, and Other. Eight were
+already in the sample data; Shopping, Health, Fun, and Other are new. People
+can't make their own categories in MVP 1.
+
+**How a category is suggested.** The person's own fix for that name wins.
+Otherwise, money in is Income, and money out goes by the words in the name (like
+"pizza" → Eating out). If nothing matches, it's Other. The words are settings in
+`lib/categories/rules.ts`, with tests in `tests/categories.test.ts` (T12).
+
+**Fixing a category.**
+- The app remembers the fix for that name, ignoring capital letters and extra
+  spaces, and suggests it next time.
+- **Older entries don't change.** Only that entry and future ones do, so nothing
+  changes without the person asking.
+- A fix made on a sample entry is remembered too. "Clear sample data" doesn't
+  remove it, because the fix is the person's own choice. *(Confirmed Dec 29,
+  2026)*
+
+**Entries that look like a bill.** These rules are in `lib/bills/match.ts`, with
+tests in `tests/bill-matching.test.ts`. Only money out with the same name as a
+confirmed, not dismissed bill counts as a match.
+- **The bill isn't paid yet:** the app asks once, "Is this your [bill] bill?" Yes
+  = the entry is saved and the bill is marked paid, so the money comes out once.
+- **The bill is already marked paid** that day or before: the app asks, "Looks
+  like your [bill] is already marked paid. Is this the same payment?" Yes = it
+  isn't added twice.
+- **Which due date?** The entry counts for whichever due date it's closest to, so
+  last month's payment doesn't pay next month's bill. A late payment always
+  counts for the oldest unpaid date.
+- A payment made more than halfway early doesn't get the question. The bill then
+  stays set aside, so the number is too low, never too high. *(Confirmed Dec 29,
+  2026)*
+- When editing, the app asks only if the name, date, or direction changed.
+
+**Deleting the entry that paid a bill** marks the bill as not paid, and the
+delete screen says so first. If another entry with the same name and day is still
+there, the bill stays paid. The same happens if the entry is edited into something
+else. Entries and bills aren't linked in the database, so the app finds the match
+by name and by the day the bill was paid (`last_paid_on`).
+
+**Sample entries** can be edited and stay marked as sample, so "Clear sample
+data" removes them. The edit screen says so. Entries people add are always their
+own.
+
+**Dates** can be today or earlier, up to one year back. Future costs belong in
+Bills. If an entry is from before the last typed balance, the form explains that
+the balance already includes it.
+
+**If saving fails partway** (for example, the entry saves but the bill doesn't),
+the app undoes the first part and says to try again.
 
 ---
 

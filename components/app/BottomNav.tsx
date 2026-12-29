@@ -6,10 +6,11 @@ import Paper from "@mui/material/Paper";
 import NextLink from "next/link";
 import { usePathname } from "next/navigation";
 
-// Only the screens that exist so far. Transactions, Bills, and Subscriptions
-// are added as each one is built (docs/architecture.md, "Getting around").
+// Only the screens that exist so far. Bills and Subscriptions are added as
+// each one is built (docs/architecture.md, "Getting around").
 const MENU_ITEMS = [
   { label: "Home", href: "/" },
+  { label: "Transactions", href: "/transactions" },
   { label: "More", href: "/more" },
 ] as const;
 

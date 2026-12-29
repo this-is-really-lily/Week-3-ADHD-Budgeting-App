@@ -9,6 +9,16 @@ export const SET_UP_BALANCE_PATH = "/set-up/balance";
 export const SET_UP_PAYDAY_PATH = "/set-up/payday";
 export const UPDATE_BALANCE_PATH = "/update-balance";
 export const HOW_ITS_WORKED_OUT_PATH = "/how-its-worked-out";
+export const TRANSACTIONS_PATH = "/transactions";
+export const ADD_TRANSACTION_PATH = "/transactions/add";
+
+export function editTransactionPath(id: string): string {
+  return `${TRANSACTIONS_PATH}/${encodeURIComponent(id)}`;
+}
+
+export function deleteTransactionPath(id: string): string {
+  return `${editTransactionPath(id)}/delete`;
+}
 
 /** Pages for people who aren't signed in. Signed-in people are sent Home. */
 export const SIGNED_OUT_ONLY_PATHS = [

@@ -4,6 +4,7 @@
 // The rules are in docs/architecture.md, "Safe-to-spend number".
 
 import { daysBetween, repeatDate, type Repeats } from "@/lib/dates";
+import { isSameName } from "@/lib/names";
 
 export type PayFrequency = "weekly" | "every_2_weeks" | "monthly";
 
@@ -225,7 +226,7 @@ function toCharge(
 
 function isSamePayment(other: { name: string; date: string }, name: string, date: string): boolean {
   return (
-    other.name.trim().toLowerCase() === name.trim().toLowerCase() &&
+    isSameName(other.name, name) &&
     Math.abs(daysBetween(other.date, date)) <= SAME_PAYMENT_DAYS
   );
 }

@@ -129,10 +129,12 @@ privacy screen (5.1, 5.2, 6.2, ADR-0005).
 |---|---|---|---|
 | id | code | Yes | A unique code for each row. |
 | user_id | code | Yes | The person who owns this row. |
-| match_text | text | Yes | The name to watch for, like "Pizza Palace." Only one rule per name per person. |
+| match_text | text | Yes | The name to watch for, saved in small letters with single spaces, like "pizza palace." Only one rule per name per person. |
 | category | text | Yes | The category to use for that name. |
 
 Sample data never creates category rules, so this table has no sample marker.
+If a person fixes a sample entry's category, that's their own choice, so it's
+saved here and stays after "Clear sample data." *(Decided Dec 28, 2026)*
 
 **Who can see it?** Only the person who owns the row, while signed in.
 **Who can add, change, or delete it?** Only the person who owns the row.
@@ -289,6 +291,17 @@ These used to be assumptions, or are new, and are now decided:
   Is this the same payment?" Yes = it isn't added twice.
 - To check "that day or after," bills save `last_paid_on`.
 
+## Decided on Dec 28, 2026
+
+- **A typed entry can mark a bill paid.** If it matches an unpaid bill and the
+  person says yes, `is_paid` becomes true, `last_paid_on` is the entry's date,
+  and `due_on` is the due date it paid. For a bill that was already paid, that's
+  one repeat later.
+- **Deleting that entry marks the bill not paid again:** `is_paid` goes back to
+  false and `last_paid_on` is emptied.
+- The categories are a list in the code, not a table. The full rules are in
+  docs/architecture.md, "Transactions."
+
 ## Things I had to assume
 
 These still aren't spelled out in the docs. Each one is my simplest guess.
@@ -335,4 +348,5 @@ These still aren't spelled out in the docs. Each one is my simplest guess.
 15. **"Matches a bill"** means money going out with the same name as the bill
     (ignoring capital letters), dated on or after the day "Paid" was tapped.
 16. **Un-tapping "Paid"** isn't in the specs. For now, the person can delete the
-    added transaction by hand. A real "undo" could come later.
+    added transaction by hand, which also marks the bill as not paid. *(Changed
+    Dec 28, 2026)* A real "undo" could come later.

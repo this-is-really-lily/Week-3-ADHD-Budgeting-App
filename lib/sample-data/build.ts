@@ -6,7 +6,7 @@
 // Roughly: $1,240 in the account, payday in 9 days, a phone bill and a free
 // trial due in 2 days, and headphones whose 3-day wait is over.
 
-import { addDays } from "@/lib/dates";
+import { addDays, dayOfMonth } from "@/lib/dates";
 
 type Repeats = "weekly" | "every_2_weeks" | "monthly" | "yearly";
 
@@ -33,6 +33,8 @@ export type SampleBill = {
   amount_cents: number;
   due_on: string;
   repeats: Repeats;
+  due_day: number;
+  found_name: string;
   is_confirmed: true;
   is_added_by_hand: false;
   is_sample: true;
@@ -160,6 +162,8 @@ function bill(name: string, amountCents: number, dueOn: string): SampleBill {
     amount_cents: amountCents,
     due_on: dueOn,
     repeats: "monthly",
+    due_day: dayOfMonth(dueOn),
+    found_name: name,
     is_confirmed: true,
     is_added_by_hand: false,
     is_sample: true,

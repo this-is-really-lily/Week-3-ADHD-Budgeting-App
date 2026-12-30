@@ -44,29 +44,39 @@ export function daysBetween(from: string, to: string): number {
   return Math.round((Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / 86_400_000);
 }
 
+/** The day of the month, like 31 for "2026-12-31". */
+export function dayOfMonth(date: string): number {
+  return Number(date.slice(8, 10));
+}
+
 /**
  * The same day some months later. If that month is too short, it uses the
- * month's last day: one month after Jan 31 is Feb 28 (or 29).
+ * month's last day: one month after Jan 31 is Feb 28 (or 29). "day" is the
+ * usual day, if it isn't the date's own: Feb 28 with a usual day of 31 goes to
+ * Mar 31.
  */
-export function addMonths(date: string, months: number): string {
-  const [year, month, day] = date.split("-").map(Number);
+export function addMonths(date: string, months: number, day = dayOfMonth(date)): string {
+  const [year, month] = date.split("-").map(Number);
   const lastDay = new Date(Date.UTC(year, month + months, 0)).getUTCDate();
   return new Date(Date.UTC(year, month - 1 + months, Math.min(day, lastDay))).toISOString().slice(0, 10);
 }
 
 export type Repeats = "weekly" | "every_2_weeks" | "monthly" | "yearly";
 
-/** The date after "count" repeats, always counted from the first date. */
-export function repeatDate(first: string, repeats: Repeats, count: number): string {
+/**
+ * The date after "count" repeats, always counted from the first date. dueDay is
+ * the usual day of the month, for monthly and yearly repeats.
+ */
+export function repeatDate(first: string, repeats: Repeats, count: number, dueDay?: number | null): string {
   switch (repeats) {
     case "weekly":
       return addDays(first, 7 * count);
     case "every_2_weeks":
       return addDays(first, 14 * count);
     case "monthly":
-      return addMonths(first, count);
+      return addMonths(first, count, dueDay ?? undefined);
     case "yearly":
-      return addMonths(first, 12 * count);
+      return addMonths(first, 12 * count, dueDay ?? undefined);
   }
 }
 

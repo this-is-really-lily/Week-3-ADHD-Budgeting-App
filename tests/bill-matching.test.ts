@@ -8,6 +8,8 @@ const phone: MatchableBill = {
   amountCents: 4_500,
   dueOn: "2026-12-30",
   repeats: "monthly",
+  dueDay: null,
+  foundName: null,
   isPaid: false,
   lastPaidOn: null,
 };

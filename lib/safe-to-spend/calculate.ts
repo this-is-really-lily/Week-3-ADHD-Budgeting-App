@@ -32,6 +32,8 @@ export type Bill = {
   amountCents: number;
   dueOn: string;
   repeats: Repeats;
+  /** Its usual day of the month, like 31. Null means the day in dueOn. */
+  dueDay: number | null;
   isConfirmed: boolean;
   isPaid: boolean;
   isDismissed: boolean;
@@ -169,9 +171,9 @@ function findCharges(
   balanceAsOf: string,
 ): UpcomingCharge[] {
   const isBeforePayday = (date: string) => date < payday || date <= today;
-  const datesFor = (first: string, repeats: Repeats) => {
+  const datesFor = (first: string, repeats: Repeats, dueDay?: number | null) => {
     const dates: string[] = [];
-    for (let count = 0, date = first; isBeforePayday(date); date = repeatDate(first, repeats, count)) {
+    for (let count = 0, date = first; isBeforePayday(date); date = repeatDate(first, repeats, count, dueDay)) {
       dates.push(date);
       count += 1;
     }
@@ -183,7 +185,7 @@ function findCharges(
   const billDates = bills
     .filter((bill) => bill.isConfirmed && !bill.isDismissed)
     .flatMap((bill) =>
-      datesFor(bill.dueOn, bill.repeats).map((date) => ({
+      datesFor(bill.dueOn, bill.repeats, bill.dueDay).map((date) => ({
         bill,
         date,
         isPaid: bill.isPaid && date === bill.dueOn,

@@ -3,7 +3,7 @@ import Box from "@mui/material/Box";
 // Hidden from the screen but read out by screen readers. Sizes are written as
 // "1px" on purpose: in MUI's sx, a plain 1 means 100%, which made this
 // "invisible" box as wide as the page and caused sideways scrolling.
-const visuallyHidden = {
+export const visuallyHidden = {
   position: "absolute",
   width: "1px",
   height: "1px",

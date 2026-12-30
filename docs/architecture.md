@@ -41,8 +41,8 @@ CLAUDE.md).
 | How it's worked out | Plain-words explanation of both views. "Until payday" = money available − upcoming bills before next payday − savings set aside. "Per day" = that amount ÷ days left until payday. Change the "savings set aside" amount here. Includes the "not financial advice" note. *(Decided Nov 18, 2026; two views decided Nov 24, 2026)* | 1.2, T13 |
 | Transactions | See entries newest first, by date or by category, and fix a category. *(Details decided Dec 28, 2026: see "Transactions" below)* | 1.1 |
 | Add or edit a transaction | Type in a transaction by hand, edit it, or delete it. The app suggests a category, and the person can change it in one tap. *(Decided Nov 18, 2026)* If it matches a bill already marked paid that day or after, the app asks once: "Looks like your [bill] is already marked paid. Is this the same payment?" Yes = it isn't added twice. *(Decided Dec 7, 2026)* If it matches a bill that **isn't** paid yet, the app asks "Is this your [bill] bill?" Yes = the bill is marked paid too. *(Decided Dec 28, 2026)* | 1.1, ADR-0002 |
-| Bills | See found bills; confirm, edit, or dismiss them; add a bill by hand, and delete one you added by hand; mark a bill "paid" or "remind me later" in one tap. *(Delete rule decided Nov 24, 2026)* Tapping "paid" also adds a matching transaction (same name, amount, and today's date). *(Decided Dec 7, 2026)* | 2.1, 2.2 |
-| Upcoming bills calendar | See which bills are coming up before payday | 2.2 |
+| Bills | See found bills; confirm, edit, or dismiss them; add a bill by hand, and delete one you added by hand; mark a bill "paid" or "remind me later" in one tap. *(Delete rule decided Nov 24, 2026)* Tapping "paid" also adds a matching transaction (same name, amount, and today's date). *(Decided Dec 7, 2026)* *(Details decided Dec 30, 2026: see "Bills" below)* | 2.1, 2.2 |
+| Upcoming bills calendar | See which bills are coming up before payday. Shows confirmed bills and payday for now; subscriptions and trial dates join it in Epic 4. *(Decided Dec 30, 2026)* | 2.2 |
 | Pause check | Opened from the button on Home. Type a price, see the new safe-to-spend number **in whichever view is on** (per day or until payday), and get a heads-up if it's near the limit. *(Decided Nov 24, 2026)* | 3.1 |
 | Wishlist | Park a want with a waiting period of 1 day, 3 days, or 1 week (1 day is picked by default). Remove it or buy it later. *(Decided Nov 18, 2026)* | 3.2 |
 | Subscriptions | See every subscription and the monthly total; dismiss one that was wrongly found, or delete one you added by hand. *(Delete rule decided Nov 24, 2026)* | 4.1 |
@@ -242,6 +242,11 @@ question 3).
    take 3 days), with amounts within 10% of each other. If its category is
    "Subscriptions," it's a subscription; otherwise it's a bill. The rules live
    in a settings file, with tests that use the sample data.
+   *Updated Dec 30, 2026, for finding bills:* **weekly and every-2-weeks bills need 3
+   payments;** monthly and yearly still need 2. Payments in the **Groceries, Eating
+   out, Shopping, and Fun** categories are never found as bills, but people can
+   still add those by hand. Why: in testing, two pizzas about a week apart were
+   found as a weekly bill. The rest of the Dec 7 rule stays the same.
 2. **What format is the data export?**
    *Decided Dec 7, 2026:* One JSON file (a plain-text data file) with everything in it.
    It's the simplest to build and nothing gets left out. A spreadsheet-friendly
@@ -430,6 +435,52 @@ the app undoes the first part and says to try again.
 
 ---
 
+## Bills
+
+*(Decided Dec 30, 2026, before building Epic 2.)* Tasks 2.1.1 to 2.1.3 (finding and
+managing bills) are built first. Reminders and the calendar (2.2.1 to 2.2.3) come
+in the next pull request.
+
+**Finding bills.** The rule is in open question 1 above, with its Dec 30 update. The settings are in
+`lib/bills/rules.ts`, with tests in `tests/bill-finding.test.ts` (T12).
+- Found bills are worked out fresh from the entries each time a page opens. **Nothing
+  is saved until the person answers,** so a found bill never lowers safe-to-spend by
+  itself.
+- The person can say "Yes, it's a bill," "Edit," or "Not a bill." "Not a bill" has
+  an Undo right after.
+- The amount is the newest payment's. The next due date is one repeat after it.
+- If two due dates in a row have no payment, the bill has probably stopped, so it
+  isn't found.
+- Payments in the "Subscriptions" category wait for the Subscriptions screen.
+  Groceries, Eating out, Shopping, and Fun are skipped too. The newest payment's
+  category is the one that counts.
+- Entries only go back a year, so yearly bills are mostly added by hand.
+- **Home shows one calm line** when there's something to check: "We found 1 bill.
+  Is it right?"
+
+**What a bill remembers.**
+- **Its usual day** (`due_day`): a bill due on the 31st is due on Feb 28, then goes
+  back to Mar 31.
+- **The name in the person's entries** (`found_name`): a renamed bill still matches its
+  payments and isn't found again.
+
+**Adding and editing.**
+- Two bills can't have the same name, because payments are matched by name.
+- A due date can be up to a year ahead. It can be in the past only if one date was
+  missed, because every missed date comes out of safe-to-spend.
+- Changing the date or how often it repeats makes that date the next one to pay.
+- Edited sample bills stay sample.
+
+**For the next pull request** *(also decided Dec 30, 2026)*
+- **"Paid" on an overdue bill** asks "When did you pay it?" with Today or Another
+  day. Other bills use today.
+- **After "Paid,"** the message has Undo and Change amount. **Undo also removes the
+  transaction that "Paid" added.**
+- **The calendar** shows confirmed bills and payday. **Subscriptions and trial dates
+  join it in Epic 4.**
+
+---
+
 ## Later ideas (not MVP 1 requirements)
 
 *(Added Nov 24, 2026.)* These are ideas for later versions. MVP 1 doesn't need
@@ -442,3 +493,7 @@ them.
   not just our Supabase team (ADR-0006).
 - **SMS confirmation:** confirming accounts by text message, which needs a paid
   service and real phone numbers (ADR-0006).
+- **Review what we found (subscriptions):** an interactive walk-through of each
+  found subscription, one at a time, to confirm it, edit it, or mark it "not a
+  subscription." It gives people more control and peace of mind. *(Added Dec 30,
+  2026)*

@@ -52,8 +52,10 @@ function wording({ kind, billName, billAmountCents, dueOn }: BillQuestion) {
     };
   }
   const due = dueOn ? `, due ${formatDate(dueOn)}` : "";
+  // "Water bill" shouldn't become "Water bill bill."
+  const bill = /\bbills?$/i.test(billName) ? billName : `${billName} bill`;
   return {
-    title: `Is this your ${billName} bill?`,
+    title: `Is this your ${bill}?`,
     details: `That bill is ${formatCents(billAmountCents)}${due}. If this is the payment, we'll mark it as paid, so it isn't taken out of your number twice.`,
     yes: "Yes, mark it paid",
     no: "No, it's something else",

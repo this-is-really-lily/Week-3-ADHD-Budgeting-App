@@ -5,6 +5,7 @@ import HomePage from "@/app/(app)/page";
 // These parts read the sign-in cookie on the server; they have their own checks.
 vi.mock("@/components/auth/SignedInAs", () => ({ default: () => null }));
 vi.mock("@/components/safe-to-spend/SafeToSpendCard", () => ({ default: () => null }));
+vi.mock("@/components/bills/FoundBillsNote", () => ({ default: () => null }));
 vi.mock("@/components/home/SampleDataNotice", () => ({ default: () => null }));
 
 describe("Home page", () => {

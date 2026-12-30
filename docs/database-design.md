@@ -153,7 +153,9 @@ saved here and stays after "Clear sample data." *(Decided Dec 28, 2026)*
 | amount_cents | whole number | Yes | How much it costs, in cents. Above 0. |
 | due_on | date | Yes | The next due date. |
 | repeats | text | Yes | How often: weekly, every 2 weeks, monthly, or yearly. |
-| is_confirmed | true or false | Yes | True once the person confirms a found bill. Bills added by hand start true. |
+| due_day | whole number | No | Its usual day of the month, 1 to 31. After Feb 28, a bill due on the 31st goes back to Mar 31. Empty means the day in `due_on`. Added in the fourth migration. *(Decided Dec 30, 2026)* |
+| found_name | text | No | The name it has in the person's entries, if the app found it or it was renamed. 1–200 characters. Added in the fourth migration. *(Decided Dec 30, 2026)* |
+| is_confirmed | true or false | Yes | True once the person confirms a found bill. Bills added by hand start true. False only for a found bill the person said no to. |
 | is_added_by_hand | true or false | Yes | True if the person typed this bill in; false if the app found it. Bills added by hand can be deleted; found ones are dismissed. Starts false. *(Decided Nov 24, 2026)* |
 | is_paid | true or false | Yes | True when "paid" is tapped for this due date. |
 | last_paid_on | date | No | The day "Paid" was last tapped, in the person's time zone. Empty until the first time. Not cleared when the due date moves forward, so a payment typed in later can still be matched. Added in the second migration. *(Decided Dec 7, 2026)* |
@@ -263,6 +265,12 @@ existing RLS rules and grants already cover the new columns.
 It was run in the Supabase SQL Editor on Dec 28, 2026, so don't edit it or run
 it again.
 
+The fourth one is
+`supabase/migrations/20261230000000_add_bill_due_day_and_found_name.sql`. It adds
+`due_day` and `found_name` to `bills`. The existing RLS rules and grants already
+cover the new columns. It was run in the Supabase SQL Editor on Dec 30, 2026, so
+don't edit it or run it again.
+
 ## Decided on Nov 24, 2026
 
 These used to be assumptions, or are new, and are now decided:
@@ -302,6 +310,14 @@ These used to be assumptions, or are new, and are now decided:
 - The categories are a list in the code, not a table. The full rules are in
   docs/architecture.md, "Transactions."
 
+## Decided on Dec 30, 2026
+
+- **Found bills aren't saved until the person answers.** "Yes" saves a confirmed
+  row. "Not a bill" saves a dismissed one, so it isn't found again.
+- **A confirmed found bill starts as paid** for its newest payment (`due_on` and
+  `last_paid_on` are that payment's date), so the next date is one repeat later.
+- The full rules are in docs/architecture.md, "Bills."
+
 ## Things I had to assume
 
 These still aren't spelled out in the docs. Each one is my simplest guess.
@@ -330,10 +346,11 @@ These still aren't spelled out in the docs. Each one is my simplest guess.
 9. **Clearing sample data** deletes the sample money setup too, because it's
    marked as sample. With no money setup left, the person goes to the "Set up
    your money" screens.
-10. **"Paid" applies to the current due date.** When a **paid** bill's date
-    passes, the server moves `due_on` forward and sets `is_paid` back to false.
-    `last_paid_on` is kept. An **unpaid** bill's `due_on` stays where it is, so
-    it keeps counting until it's paid or dismissed. *(Changed Dec 21, 2026)*
+10. **"Paid" applies to the date in `due_on`.** A **paid** bill's row isn't changed
+    when that date passes: the app works out the next date, one repeat later.
+    `due_on` moves forward when that next date is paid. An **unpaid** bill's
+    `due_on` stays where it is, so it keeps counting until it's paid or
+    dismissed. *(Changed Dec 30, 2026, to match how it's built)*
 11. **The time zone is checked by the server** before it's saved. The database
     only checks its length.
 12. **Whole numbers use a large number type** ("bigint"), so even very large

@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { Activity } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { changeCategory, saveTransaction } from "@/app/actions/transactions";
+import BillQuestionStep from "@/components/transactions/BillQuestionStep";
 import TransactionForm from "@/components/transactions/TransactionForm";
 import TransactionList from "@/components/transactions/TransactionList";
 import TransactionNoteAlert from "@/components/transactions/TransactionNoteAlert";
@@ -261,12 +262,24 @@ describe("the list", () => {
   });
 });
 
+describe("the bill question's words", () => {
+  it.each([
+    ["Rent", "Is this your Rent bill?"],
+    ["Water bill", "Is this your Water bill?"],
+  ])("asks naturally about %s", (billName, title) => {
+    const question = { key: "k", kind: "pays" as const, billName, billAmountCents: 3_200, dueOn: TODAY };
+    render(<BillQuestionStep question={question} isPending={false} onAnswer={vi.fn()} onBack={vi.fn()} />);
+    expect(screen.getByRole("heading", { name: title })).toBeInTheDocument();
+  });
+});
+
 describe("deleting", () => {
   it("asks first, and says if a bill goes back to not paid", async () => {
     vi.mocked(getTransaction).mockResolvedValue(entry("a", { description: "Hello Mobile" }));
     vi.mocked(loadBills).mockResolvedValue([]);
     vi.mocked(findBillPaidBy).mockResolvedValue({
-      id: "b1", name: "Hello Mobile", amountCents: 4_500, dueOn: "2026-12-30", repeats: "monthly", isPaid: true, lastPaidOn: TODAY,
+      id: "b1", name: "Hello Mobile", amountCents: 4_500, dueOn: "2026-12-30", repeats: "monthly", dueDay: null,
+      foundName: null, isPaid: true, lastPaidOn: TODAY,
     });
     const { container } = render(await DeleteTransaction({ id: "a" }));
     expect(screen.getByText(/This also marks Hello Mobile as not paid/)).toBeInTheDocument();

@@ -120,6 +120,18 @@ describe("loading the number", () => {
     expect(after?.result).toMatchObject({ untilPaydayCents: 87_000 });
   });
 
+  it("uses a bill's saved usual day", async () => {
+    const paidOn = { due_on: "2026-11-30", repeats: "monthly", is_confirmed: true, is_paid: true, is_dismissed: false };
+    const setup = { ...(TABLES.money_setup as object), next_payday: "2026-12-31", pay_frequency: "monthly" };
+    const load = async (due_day: number | null) => {
+      saved({ money_setup: setup, bills: [{ name: "Rent", amount_cents: 1_000, ...paidOn, due_day }] });
+      return (await loadSafeToSpend(client, USER.id))?.result;
+    };
+    // The 31st is payday itself, so only the 30th comes out before it.
+    expect(await load(31)).toMatchObject({ untilPaydayCents: 95_000 });
+    expect(await load(null)).toMatchObject({ untilPaydayCents: 94_000 });
+  });
+
   it("isn't sure when nothing is set up yet", async () => {
     saved({ money_setup: null });
     expect((await loadSafeToSpend(client, USER.id))?.result).toEqual({

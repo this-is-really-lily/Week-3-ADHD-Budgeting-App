@@ -6,6 +6,7 @@ import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 import { startTransition, useEffect, useOptimistic, useRef, useState } from "react";
 import { changeCategory, type CategoryResult } from "@/app/actions/transactions";
+import ChoiceChips from "@/components/app/ChoiceChips";
 import PendingAnnouncer from "@/components/auth/PendingAnnouncer";
 import TextLink from "@/components/auth/TextLink";
 import { editTransactionPath } from "@/lib/auth/routes";
@@ -13,7 +14,6 @@ import { formatCents } from "@/lib/money/format";
 import { describeDay, groupByCategory, groupByDay } from "@/lib/transactions/group";
 import type { SavedTransaction } from "@/lib/transactions/store";
 import CategoryPicker from "./CategoryPicker";
-import ChoiceChips from "./ChoiceChips";
 
 /** Show this many at a time, so a long list isn't overwhelming. */
 const PAGE_SIZE = 50;

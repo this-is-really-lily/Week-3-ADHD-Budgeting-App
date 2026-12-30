@@ -165,7 +165,7 @@ export async function loadBills(
 ): Promise<MatchableBill[] | null> {
   const { data, error } = await supabase
     .from("bills")
-    .select("id, name, amount_cents, due_on, repeats, is_paid, last_paid_on")
+    .select("id, name, amount_cents, due_on, repeats, due_day, found_name, is_paid, last_paid_on")
     .eq("user_id", userId)
     .eq("is_confirmed", true)
     .eq("is_dismissed", false);
@@ -176,6 +176,8 @@ export async function loadBills(
     amountCents: row.amount_cents,
     dueOn: row.due_on,
     repeats: row.repeats,
+    dueDay: row.due_day ?? null,
+    foundName: row.found_name ?? null,
     isPaid: row.is_paid,
     lastPaidOn: row.last_paid_on,
   }));

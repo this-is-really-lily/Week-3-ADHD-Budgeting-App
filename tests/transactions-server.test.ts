@@ -213,6 +213,11 @@ describe("an entry that looks like an unpaid bill", () => {
     expect(billChanges()).toEqual([]);
   });
 
+  it("still asks after the bill is renamed, by the name in the entries", async () => {
+    db.bills = [{ ...unpaidBill, name: "Phone bill", found_name: "Hello Mobile" } as object];
+    expect(await save(phonePayment)).toMatchObject({ question: { billName: "Phone bill" } });
+  });
+
   it("asks again if the answer was for another question", async () => {
     expect(await save({ ...phonePayment, answerFor: "pays:other", answer: "yes" })).toHaveProperty("question");
   });

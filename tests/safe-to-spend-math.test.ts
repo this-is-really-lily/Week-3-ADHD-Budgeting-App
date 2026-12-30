@@ -38,6 +38,7 @@ const bill = (changes: Partial<Bill> = {}): Bill => ({
   amountCents: 4_500,
   dueOn: addDays(TODAY, 2),
   repeats: "monthly",
+  dueDay: null,
   isConfirmed: true,
   isPaid: false,
   isDismissed: false,

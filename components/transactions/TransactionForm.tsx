@@ -8,6 +8,7 @@ import Stack from "@mui/material/Stack";
 import TextField from "@mui/material/TextField";
 import { startTransition, useActionState, useEffect, useRef, useState, type FormEvent } from "react";
 import { saveTransaction, type TransactionFormState } from "@/app/actions/transactions";
+import ChoiceChips from "@/components/app/ChoiceChips";
 import ButtonLink from "@/components/auth/ButtonLink";
 import PendingAnnouncer from "@/components/auth/PendingAnnouncer";
 import { deleteTransactionPath, TRANSACTIONS_PATH } from "@/lib/auth/routes";
@@ -16,7 +17,6 @@ import { suggestCategory, type CategoryMemory } from "@/lib/categories/suggest";
 import { formatDate } from "@/lib/dates";
 import { earliestDate, MAX_DESCRIPTION, type TransactionValues } from "@/lib/transactions/validation";
 import BillQuestionStep from "./BillQuestionStep";
-import ChoiceChips from "./ChoiceChips";
 
 type TransactionFormProps = {
   today: string;

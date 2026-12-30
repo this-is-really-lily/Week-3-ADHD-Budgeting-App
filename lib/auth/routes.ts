@@ -20,6 +20,22 @@ export function deleteTransactionPath(id: string): string {
   return `${editTransactionPath(id)}/delete`;
 }
 
+export const BILLS_PATH = "/bills";
+export const ADD_BILL_PATH = "/bills/add";
+
+export function editBillPath(id: string): string {
+  return `${BILLS_PATH}/${encodeURIComponent(id)}`;
+}
+
+export function removeBillPath(id: string): string {
+  return `${editBillPath(id)}/remove`;
+}
+
+/** Edit a bill the app found. "from" is the entry it was found from. */
+export function editFoundBillPath(from: string): string {
+  return `${ADD_BILL_PATH}?from=${encodeURIComponent(from)}`;
+}
+
 /** Pages for people who aren't signed in. Signed-in people are sent Home. */
 export const SIGNED_OUT_ONLY_PATHS = [
   "/sign-in",

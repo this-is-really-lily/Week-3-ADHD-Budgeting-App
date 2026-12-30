@@ -3,6 +3,7 @@ import Stack from "@mui/material/Stack";
 import Typography from "@mui/material/Typography";
 import { Suspense } from "react";
 import SignedInAs from "@/components/auth/SignedInAs";
+import FoundBillsNote from "@/components/bills/FoundBillsNote";
 import SampleDataNotice from "@/components/home/SampleDataNotice";
 import SafeToSpendCard from "@/components/safe-to-spend/SafeToSpendCard";
 
@@ -16,6 +17,7 @@ export default function HomePage() {
         {/* These check who is signed in; signed-out visitors go to Sign in. */}
         <Suspense fallback={<Typography color="text.secondary">Loading…</Typography>}>
           <SafeToSpendCard />
+          <FoundBillsNote />
           <SampleDataNotice />
           <SignedInAs />
         </Suspense>

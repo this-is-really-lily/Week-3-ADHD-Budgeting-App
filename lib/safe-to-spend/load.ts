@@ -63,7 +63,7 @@ export async function loadSafeToSpend(
       .gte("happened_on", addDays(setup?.balanceAsOf ?? today, -EXTRA_DAYS)),
     supabase
       .from("bills")
-      .select("name, amount_cents, due_on, repeats, is_confirmed, is_paid, is_dismissed")
+      .select("name, amount_cents, due_on, repeats, due_day, is_confirmed, is_paid, is_dismissed")
       .eq("user_id", userId),
     supabase
       .from("subscriptions")
@@ -91,6 +91,7 @@ export async function loadSafeToSpend(
       amountCents: row.amount_cents,
       dueOn: row.due_on,
       repeats: row.repeats,
+      dueDay: row.due_day ?? null,
       isConfirmed: row.is_confirmed,
       isPaid: row.is_paid,
       isDismissed: row.is_dismissed,
